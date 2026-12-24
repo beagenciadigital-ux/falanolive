@@ -1,0 +1,2 @@
+# FalaNaLive
+SaaS brasileiro para streamers: seguidor manda mensagem grátis com limite (fila e espera entre mensagens) ou paga Pix para destacar — a mensagem fura a fila, aparece grande no overlay do OBS e é lida em voz alta em português. O Pix vai direto para a chave do streamer, que confirma o recebimento com um toque no painel. O streamer paga R$ 20/mês, com 7 dias grátis para testar. Overlay via link secreto compatível com OBS e Streamlabs.

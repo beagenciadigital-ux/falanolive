@@ -1,0 +1,18 @@
+# FalaNaLive — Cloudflare Pages (OpenNext, advanced mode _worker.js).
+# Deploy a partir do GitHub: build "npm run pages:build", saída ".pages-out".
+# Binding D1 "DB" -> banco "falanolive-db" (criar no painel e colar o id aqui
+# ou configurar o binding nas Settings do projeto Pages). Segredos nunca aqui.
+name = "falanolive"
+compatibility_date = "2025-12-09"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = ".pages-out"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "falanolive-db"
+database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "AUDIO_R2"
+bucket_name = "falanolive-audios"
