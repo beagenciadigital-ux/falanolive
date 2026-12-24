@@ -16,3 +16,8 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "AUDIO_R2"
 bucket_name = "falanolive-audios"
+
+[vars]
+ADMIN_EMAIL = "beagenciadigital@gmail.com"
+PLATAFORMA_PIX_CHAVE = "financeiro@pagingresso.com.br"
+PLATAFORMA_PIX_NOME = "PAGINGRESSO"
