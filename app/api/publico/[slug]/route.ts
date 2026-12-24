@@ -35,7 +35,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     return NextResponse.json({ erro: 'Mensagem barrada pelo filtro de palavrões. Reescreve sem xingar.' }, { status: 400 });
   if (tipo !== 'pix' && /(https?:\/\/|www\.|\.com|\.br\b)/i.test(textoLimpo))
     return NextResponse.json({ erro: 'Mensagem grátis não pode ter link. Tira o link ou manda Pix pra destacar.' }, { status: 400 });
-  const ip = (s.exigir_email && emailLimpo) ? 'email:' + emailLimpo : (req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'local');
+  const ipBruto = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'local';
+  // IPv6 rotaciona o final do endereço: cooldown/bloqueio usam o prefixo /64.
+  const ipRede = ipBruto.includes(':') ? ipBruto.split(':').slice(0, 4).join(':') + '::/64' : ipBruto;
+  const ip = (s.exigir_email && emailLimpo) ? 'email:' + emailLimpo : ipRede;
   const bloqueio = await db().prepare('SELECT id FROM bloqueios WHERE streamer_id = ? AND (alvo = ? OR alvo = ?)')
     .bind(s.id, ip, nomeLimpo.toLowerCase()).first();
   if (bloqueio) return NextResponse.json({ erro: 'Você foi bloqueado neste canal.' }, { status: 403 });
