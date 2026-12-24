@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Copy, Pause, Play, Zap, Check, X, Ban, MonitorPlay, LogOut } from 'lucide-react';
+import CheckoutCartao from '@/components/checkout-cartao';
 
 const rotuloStatus: Record<string, string> = {
   na_fila: 'Na fila (grátis)', aguardando_pix: 'Pix aguardando sua confirmação', aguardando_aprovacao: 'Aguardando sua aprovação',
@@ -15,6 +16,8 @@ const rotuloStatus: Record<string, string> = {
 export default function PainelCliente() {
   const [dados, setDados] = useState<any>(null);
   const [aviso, setAviso] = useState('');
+  const [metodoCompra, setMetodoCompra] = useState<'pix' | 'cartao'>('pix');
+  const [pacoteCartao, setPacoteCartao] = useState<any>(null);
   const carregar = useCallback(async () => {
     const r = await fetch('/api/painel/fila', { cache: 'no-store' });
     if (r.status === 401) { window.location.href = '/entrar'; return; }
@@ -59,10 +62,13 @@ export default function PainelCliente() {
   const linkPublico = `${dados.origem}/${s.slug}`;
   const linkOverlay = `${dados.origem}/overlay/${s.overlay_token}`;
   const [compra, setCompra] = useState<any>(null); const [busca, setBusca] = useState('');
-  async function comprar(pacote: string) {
+  async function comprar(pacote: string, metodo: 'pix' | 'cartao' = 'pix', extra: any = {}) {
     const r = await fetch('/api/painel/pacotes', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ pacote }) });
-    setCompra(await r.json()); carregar();
+      body: JSON.stringify({ pacote, metodo, ...extra }) });
+    const resultado: any = await r.json();
+    setCompra(resultado.erro ? { aviso: resultado.erro } : resultado);
+    carregar();
+    return resultado;
   }
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-16">
@@ -149,16 +155,42 @@ export default function PainelCliente() {
       <Card className="mt-6">
         <h2 id="pacotes" className="text-xl font-black">Pacotes de créditos</h2>
         <p className="text-sm text-slate-600">Mensagem grátis consome 1 crédito. Destaque por Pix não consome — o seguidor já pagou você.</p>
+        {dados.pagamentos?.configurado ? (
+          <div className="mt-4 flex gap-2">
+            {([['pix', 'Pix'], ['cartao', 'Cartão']] as const).map(([m, rotulo]) => (
+              <Button key={m} type="button" variant={metodoCompra === m ? 'default' : 'outline'}
+                onClick={() => { setMetodoCompra(m); setPacoteCartao(null); }}>{rotulo}</Button>
+            ))}
+            <span className="self-center text-sm text-slate-500">Pagamento pelo Mercado Pago, sem sair daqui. Aprovou, o crédito entra sozinho.</span>
+          </div>
+        ) : (
+          <p className="mt-4 rounded-xl bg-amber-50 p-3 font-semibold text-amber-800">
+            Pagamento online indisponível no momento: tocar em Comprar registra o pedido e a ativação é manual pela nossa equipe.
+          </p>
+        )}
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {dados.pacotes.map((p: any) => (
             <div key={p.id} className="rounded-2xl border border-violet-900/10 p-4 text-center">
               <p className="font-black">{p.nome}</p>
               <p className="mt-1 text-3xl font-black">{(p.valor_centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
               <p className="text-slate-600">{p.creditos} mensagens</p>
-              <Button type="button" className="mt-3 w-full" onClick={() => comprar(p.id)}>Comprar</Button>
+              <Button type="button" className="mt-3 w-full" onClick={() => {
+                if (dados.pagamentos?.configurado && metodoCompra === 'cartao') setPacoteCartao(p);
+                else comprar(p.id, 'pix');
+              }}>Comprar</Button>
             </div>
           ))}
         </div>
+        {pacoteCartao && dados.pagamentos?.public_key && (
+          <div className="mt-5 rounded-2xl border border-violet-900/10 p-4">
+            <p className="mb-3 font-black">Cartão — pacote {pacoteCartao.nome} ({(pacoteCartao.valor_centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})</p>
+            <CheckoutCartao
+              publicKey={dados.pagamentos.public_key}
+              valorCentavos={pacoteCartao.valor_centavos}
+              onPagar={async (dadosCartao) => { await comprar(pacoteCartao.id, 'cartao', dadosCartao); }}
+            />
+          </div>
+        )}
         {compra && (
           <div className="mt-5 space-y-3 text-center">
             {compra.qr && <img src={compra.qr} alt="QR Code do Pix do pacote" className="mx-auto size-56 rounded-xl border" />}
@@ -174,7 +206,7 @@ export default function PainelCliente() {
             <h3 id="compras" className="font-black">Histórico de compras</h3>
             {dados.pedidos.map((p: any) => (
               <p key={p.id} className="mt-1 text-slate-600">
-                {new Date(p.criado_em).toLocaleString('pt-BR')} — pacote {p.pacote} ({p.creditos} créditos) — <strong>{p.status === 'pendente' ? 'aguardando confirmação do Pix' : p.status}</strong>
+                {new Date(p.criado_em).toLocaleString('pt-BR')} — pacote {p.pacote} ({p.creditos} créditos){p.metodo ? ` · ${p.metodo === 'cartao' ? 'cartão' : 'Pix'}` : ''} — <strong>{p.status === 'pendente' ? 'aguardando confirmação do pagamento' : p.status === 'ativado' ? 'ativado ✓' : p.status}</strong>
               </p>
             ))}
           </div>

@@ -19,5 +19,7 @@ bucket_name = "falanolive-audios"
 
 [vars]
 ADMIN_EMAIL = "beagenciadigital@gmail.com"
-PLATAFORMA_PIX_CHAVE = "financeiro@pagingresso.com.br"
-PLATAFORMA_PIX_NOME = "PAGINGRESSO"
+# Pagamentos de pacotes: Mercado Pago (estrutura do CSMixBR). Secrets via
+# `wrangler pages secret put` / painel — NUNCA aqui: MP_ACCESS_TOKEN,
+# MP_PUBLIC_KEY, MP_WEBHOOK_SECRET. Sem eles, compra fica registrada pra
+# ativação manual no /admin, sem QR e sem chave Pix pessoal.

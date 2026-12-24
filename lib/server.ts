@@ -55,6 +55,9 @@ export function garantirSchema(): Promise<void> {
           id TEXT PRIMARY KEY, streamer_id TEXT NOT NULL, mensagem_id TEXT,
           motivo TEXT, criado_em INTEGER NOT NULL, resolvida INTEGER NOT NULL DEFAULT 0)`),
         d.prepare(`CREATE INDEX IF NOT EXISTS idx_msg_fila ON mensagens(streamer_id, status, criado_em)`),
+        d.prepare(`CREATE TABLE IF NOT EXISTS pagamento_webhook_eventos(
+          topico TEXT NOT NULL, data_id TEXT NOT NULL, criado_em INTEGER NOT NULL,
+          PRIMARY KEY (topico, data_id))`),
       ]);
       const extras = [
         "ALTER TABLE streamers ADD COLUMN creditos INTEGER NOT NULL DEFAULT 5",
@@ -78,6 +81,9 @@ export function garantirSchema(): Promise<void> {
         "ALTER TABLE streamers ADD COLUMN fundo_cor TEXT NOT NULL DEFAULT '#f7f5fc'",
         "ALTER TABLE streamers ADD COLUMN texto_publico TEXT",
         "ALTER TABLE mensagens ADD COLUMN audio_id TEXT",
+        "ALTER TABLE pedidos ADD COLUMN metodo TEXT",
+        "ALTER TABLE pedidos ADD COLUMN mp_payment_id TEXT",
+        "ALTER TABLE pedidos ADD COLUMN mp_status TEXT",
       ];
       for (const sql of extras) { try { await d.prepare(sql).run(); } catch { /* já existe */ } }
     })();

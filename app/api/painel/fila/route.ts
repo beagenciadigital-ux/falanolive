@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, streamerLogado, planoAtivo, PACOTES } from '@/lib/server';
+import { mpConfigurado, mpPublicKey } from '@/lib/pagamentos';
 export async function GET(req: Request) {
   const s = await streamerLogado();
   if (!s) return NextResponse.json({ erro: 'Não autenticado.' }, { status: 401 });
@@ -34,6 +35,7 @@ export async function GET(req: Request) {
       };
     })(),
     mensagens: mensagens.results, pacotes: PACOTES,
+    pagamentos: { configurado: mpConfigurado(), public_key: mpPublicKey() || null },
     bloqueados: (await db().prepare('SELECT * FROM bloqueios WHERE streamer_id = ? ORDER BY criado_em DESC').bind(s.id).all()).results,
     denuncias: (await db().prepare('SELECT * FROM denuncias WHERE streamer_id = ? ORDER BY criado_em DESC LIMIT 50').bind(s.id).all()).results,
     pedidos: (await db().prepare('SELECT * FROM pedidos WHERE streamer_id = ? ORDER BY criado_em DESC LIMIT 20').bind(s.id).all()).results,
