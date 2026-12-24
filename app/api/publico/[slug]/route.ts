@@ -36,8 +36,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
   if (tipo !== 'pix' && /(https?:\/\/|www\.|\.com|\.br\b)/i.test(textoLimpo))
     return NextResponse.json({ erro: 'Mensagem grátis não pode ter link. Tira o link ou manda Pix pra destacar.' }, { status: 400 });
   const ipBruto = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for') || 'local';
-  // IPv6 rotaciona o final do endereço: cooldown/bloqueio usam o prefixo /64.
-  const ipRede = ipBruto.includes(':') ? ipBruto.split(':').slice(0, 4).join(':') + '::/64' : ipBruto;
+  // IPv6 rotaciona o final do endereço: cooldown/bloqueio usam o prefixo /48.
+  const ipRede = ipBruto.includes(':') ? ipBruto.split(':').slice(0, 3).join(':') + '::/48' : ipBruto;
   const ip = (s.exigir_email && emailLimpo) ? 'email:' + emailLimpo : ipRede;
   const bloqueio = await db().prepare('SELECT id FROM bloqueios WHERE streamer_id = ? AND (alvo = ? OR alvo = ?)')
     .bind(s.id, ip, nomeLimpo.toLowerCase()).first();
