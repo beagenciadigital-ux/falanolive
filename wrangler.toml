@@ -10,7 +10,7 @@ pages_build_output_dir = ".pages-out"
 [[d1_databases]]
 binding = "DB"
 database_name = "falanolive-db"
-database_id = "SUBSTITUIR_PELO_ID_DO_D1"
+database_id = "89f5f126-5203-4e4b-9906-699c0f42e8c7"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
